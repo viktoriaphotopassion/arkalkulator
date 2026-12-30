@@ -70,6 +70,7 @@ input:checked+.doboz .jel{border-color:var(--arany);background:var(--arany);box-
 .alcim{margin:.75rem 0 0;font-weight:500;color:var(--vilagos)}
 .darab{width:4.5rem;height:44px;text-align:center;font:600 1rem var(--alap);color:var(--vilagos);background:var(--sotet);border:1px solid var(--lila);border-radius:10px;appearance:textfield;-moz-appearance:textfield}
 .darab::-webkit-inner-spin-button,.darab::-webkit-outer-spin-button{appearance:none;margin:0}
+@media(max-width:480px){.sor.ossz{grid-template-columns:minmax(0,1fr)}}
 .megj{font-size:.9rem;margin-top:.75rem}
 aside{position:sticky;top:1.25rem;background:var(--sotet);border-radius:18px;padding:1.5rem}
 aside ul{list-style:none;margin:1rem 0;padding:0}
@@ -213,7 +214,7 @@ const FAJTAK = [
   { id: "rendezveny", nev: "Rendezvény", jovahagyas: true, csomagok: [
     { id: "tanc", cal: "szinpadi-tancmusor", nev: "Színpadi táncműsor", info: "3 óra, 20 műsorszám és csoportképek, kb. 300–500 kép", ar: 100000,
       extraCim: "Mekkora lesz a műsor?",
-      extrak: [{ id: "szam", tipus: "ossz", nev: "Műsorszám", kerdes: "Összesen hány műsorszám lesz?", info: "20 műsorszámig az alapárban van, utána 4 000 Ft/műsorszám", benne: 20, ar: 4000, max: 200 }], hely: true, alap: true },
+      extrak: [{ id: "szam", tipus: "ossz", nev: "Műsorszám", kerdes: "Összesen hány műsorszám lesz?", info: "20 műsorszámig az alapárban van, utána 4\u00a0000\u00a0Ft/műsorszám", benne: 20, ar: 4000, max: 200 }], hely: true, alap: true },
     { id: "oras", cal: "rendezvenyfotozas", hosszak: [2, 3, 4, 6], nev: "Workshop, koncert, konferencia", info: "35 000 Ft/óra, legalább 2 óra", ar: 70000,
       extrak: [{ id: "tovabbi", tipus: "db", nev: "További óra", info: "A 2 órán felül", ar: 35000, max: 22 }], hely: true }
   ]},
@@ -248,7 +249,7 @@ function rajzol() {
   $("extra-cim").textContent = c.extraCim || "Kérsz még valamit?";
   $("extrak").innerHTML = c.extrak.map(e => {
     const v = s.extra[kulcs(e)] || e.benne || 0;
-    if (e.tipus === "ossz") return `<div class="sor"><label for="n-${e.id}"><b>${e.kerdes}</b><small>${e.info}</small></label><div class="lepteto"><button type="button" id="m-${e.id}" data-e="${e.id}" data-d="-1" aria-label="Kevesebb"${v > 1 ? "" : " disabled"}>−</button><input class="darab" id="n-${e.id}" data-e="${e.id}" type="number" inputmode="numeric" min="1" max="${e.max}" value="${v}"><button type="button" id="p-${e.id}" data-e="${e.id}" data-d="1" aria-label="Több"${v < e.max ? "" : " disabled"}>+</button></div></div>`;
+    if (e.tipus === "ossz") return `<div class="sor ossz"><label for="n-${e.id}"><b>${e.kerdes}</b><small>${e.info}</small></label><div class="lepteto"><button type="button" id="m-${e.id}" data-e="${e.id}" data-d="-1" aria-label="Kevesebb"${v > 1 ? "" : " disabled"}>−</button><input class="darab" id="n-${e.id}" data-e="${e.id}" type="number" inputmode="numeric" min="1" max="${e.max}" value="${v}"><button type="button" id="p-${e.id}" data-e="${e.id}" data-d="1" aria-label="Több"${v < e.max ? "" : " disabled"}>+</button></div></div>`;
     if (e.tipus === "pipa") return opcio("checkbox", "extra", "e-" + e.id, e.id, v, e.nev, e.info, "+" + ft(e.ar));
     return `<div class="sor"><div><b>${e.nev}</b><small>${e.info}. ${ft(e.ar)}/db</small></div><div class="lepteto" role="group" aria-label="${e.nev}"><button type="button" id="m-${e.id}" data-e="${e.id}" data-d="-1" aria-label="Kevesebb"${v ? "" : " disabled"}>−</button><output aria-live="polite">${v}</output><button type="button" id="p-${e.id}" data-e="${e.id}" data-d="1" aria-label="Több"${v < e.max ? "" : " disabled"}>+</button></div></div>`;
   }).join("").replace(/(Extra óra.*?|További óra.*?)\/db/g, "$1/óra").replace(/(Műsorszám.*?)\/db/g, "$1/szám");
