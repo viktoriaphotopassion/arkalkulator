@@ -138,7 +138,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 /* ===== ÁRAK: ha változik valami, csak ezt a részt kell átírni ===== */
 const EMAIL = "info@viktoriaphotopassion.com";
 const FOGLALO = { szazalek: 20, minimum: 10000 };   // az esküvői csomagoknál külön "foglalo: 30" áll
-// Kedvezmény a portré és az esküvő csomagok alapárából (extrákra és kiszállásra nem).
+// Kedvezmény a portré és az esküvő csomagok alapárából (extrákra, kiszállásra és a "nincsKedvezmeny" jelű csomagra nem).
 // A kód csak lenyomatként (SHA-256, nagybetűvel) szerepel, mert ez a fájl nyilvános.
 const KEDVEZMENY = { szazalek: 20, fajtak: ["portre", "eskuvo"], lenyomat: "98837c5951a776bbcfe5a0d47b1eb8e15157ffd2677b7e1bc3a03906e151018b" };
 const KM_DIJ = 200;        // Ft/km, oda-vissza számolva
@@ -156,7 +156,7 @@ const ORA = { id: "ora", tipus: "db", nev: "Extra óra", info: "Ha tovább marad
 const PAROS = { id: "paros", tipus: "pipa", nev: "Páros kreatív fotózás egy külön napon", info: "90 perc, 20 retusált kép. A kiszállás egy alkalomra szól, ha ez máshol lesz, megbeszéljük.", ar: 80000 };
 const FAJTAK = [
   { id: "portre", nev: "Portré", csomagok: [
-    { id: "mini", nev: "Mini", info: "25 perc, 3 retusált kép. Csak a meghirdetett mini napokon, az érdi műteremben.", ar: 35000, extrak: [KEP(4000)], hely: false },
+    { id: "mini", nev: "Mini", info: "25 perc, 3 retusált kép. Csak a meghirdetett mini napokon, az érdi műteremben.", ar: 35000, extrak: [KEP(4000)], hely: false, nincsKedvezmeny: true },
     { id: "normal", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), CIMLAP], hely: true, alap: true },
     { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), CIMLAP], hely: true }
   ]},
@@ -213,7 +213,8 @@ function szamol() {
   const c = csomag(), t = [[fajta().nev === c.nev ? c.nev : `${fajta().nev}, ${c.nev}`, c.ar]];
   const kodos = KEDVEZMENY.fajtak.includes(s.fajta);
   $("kod-resz").hidden = !kodos;
-  if (kodos && s.kod) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
+  if (s.kod) $("kod-uzenet").textContent = c.nincsKedvezmeny ? "A kódod jó, de a Mini portréra nem érvényes. A Normál és a Plusz csomagnál levonom." : `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.`;
+  if (kodos && s.kod && !c.nincsKedvezmeny) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
   for (const e of c.extrak) {
     const v = Number(s.extra[kulcs(e)] || 0);
     if (v) t.push([e.tipus === "db" ? `${e.nev}, ${v}\u00a0${/óra/.test(e.nev) ? "óra" : "db"}` : e.nev, v * e.ar]);
@@ -270,9 +271,9 @@ async function kodEllenoriz(vege) {
   if (k !== $("kod").value.trim().toUpperCase()) return;
   const jo = h === KEDVEZMENY.lenyomat, u = $("kod-uzenet");
   s.kod = jo ? k : "";
-  u.textContent = jo ? `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.` : k && vege ? "Ezt a kódot nem ismerem. Nézd meg, nincs-e benne elírás." : "";
-  u.hidden = !u.textContent;
+  u.textContent = k && !jo && vege ? "Ezt a kódot nem ismerem. Nézd meg, nincs-e benne elírás." : "";
   szamol();
+  u.hidden = !u.textContent;
 }
 $("kod").addEventListener("input", () => kodEllenoriz(false));
 $("kod").addEventListener("change", () => kodEllenoriz(true));
