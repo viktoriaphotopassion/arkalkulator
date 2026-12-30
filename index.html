@@ -104,13 +104,19 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 }
 @media(max-width:560px){.fajtak{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Beágyazva: a weboldalon van a bemutatkozás, itt nem kell még egyszer. */
+.keretben .onallo{display:none}
+.keretben header{padding-top:1.75rem}
+/* Beágyazva, tartalomhoz igazított magassággal: a követést a beagyaz.js üzenetei alapján a script végzi. */
+.magas,.magas body{overflow:hidden}
+.magas aside,.magas .also{position:relative;top:auto;bottom:auto;z-index:2}
 </style>
 </head>
 <body>
 <header class="keret">
-  <p class="marka"><a href="https://www.viktoriaphotopassion.com/">Viktoria Photo Passion</a></p>
+  <p class="marka onallo"><a href="https://www.viktoriaphotopassion.com/">Viktoria Photo Passion</a></p>
   <h1>Mennyibe kerül a fotózásod?</h1>
-  <p>Ambrus Viktória Kamilla fotográfus vagyok, a Viktoria Photo Passion fotósa. Ez az én árkalkulátorom, amelyhez a <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a> weboldalról jutottál el.</p>
+  <p class="onallo">Ambrus Viktória Kamilla fotográfus vagyok, a Viktoria Photo Passion fotósa. Ez az én árkalkulátorom, amelyhez a <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a> weboldalról jutottál el.</p>
   <p>Kattints rá, mire van szükséged, és rögtön látod a végösszeget. Ha kész vagy, akkor egy gombnyomással küldd is el nekem.</p>
   <p>Inkább előbb átbeszélnéd? <a href="#foglalas" id="beszel-fent">Foglalj egy ingyenes, 30 perces online beszélgetést</a>.</p>
 </header>
@@ -183,7 +189,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 
 <div class="also"><span><span id="also-cimke">Végösszeg</span><strong id="also-osszeg"></strong></span><a class="gomb" href="#osszesito" id="also-gomb">Összesítő</a></div>
 
-<footer class="keret">Kíváncsi vagy a képeimre? <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a></footer>
+<footer class="keret onallo">Kíváncsi vagy a képeimre? <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a></footer>
 
 <script>
 {
@@ -336,6 +342,45 @@ function szamol() {
   foglalhato(tavol);
 }
 
+// Ha a böngésző keretben nem enged közvetlenül a vágólapra írni.
+function regiMasolas() {
+  const m = document.createElement("textarea");
+  m.value = szoveg; m.readOnly = true; m.style.cssText = "position:absolute;left:0;top:" + $("masol").offsetTop + "px;opacity:0";
+  $("masol").after(m); m.focus({ preventScroll: true }); m.select();
+  const ok = document.execCommand("copy");
+  m.remove(); $("masol").focus({ preventScroll: true });
+  if (!ok) throw 0;
+}
+
+/* ===== BEÁGYAZÁS (beagyaz.js a befogadó oldalon) ===== */
+const gyoker = document.documentElement, keretben = window.parent !== window;
+let magas = false, nezet = null;
+const szol = (arkalk, ertek) => window.parent.postMessage({ arkalk, ertek }, "*");
+function gorgess(e) { magas ? szol("gorgess", e.getBoundingClientRect().top - (Number(e.dataset.y) || 0)) : e.scrollIntoView(); }
+function kovet() {
+  if (!nezet) return;
+  const tol = (e, y) => { e.dataset.y = y = Math.round(y); e.style.transform = y ? `translateY(${y}px)` : ""; };
+  const hol = e => { const r = e.getBoundingClientRect(), y = Number(e.dataset.y) || 0; return { fent: r.top - y, lent: r.bottom - y }; };
+  const a = $("osszesito"), k = hol(a), sav = document.querySelector(".also"), b = hol(sav);
+  const ketHasab = getComputedStyle(sav).display === "none";
+  tol(a, ketHasab ? Math.max(0, Math.min(nezet.tol + 16 - k.fent, hol($("urlap")).lent - k.lent)) : 0);
+  tol(sav, ketHasab ? 0 : Math.min(0, Math.max(nezet.ig - b.lent, $("urlap").getBoundingClientRect().top - b.fent)));
+}
+if (keretben) {
+  gyoker.classList.add("keretben");
+  window.addEventListener("message", e => {
+    if (e.source !== window.parent || !e.data || e.data.arkalk !== "nezet" || !Number.isFinite(e.data.tol) || !Number.isFinite(e.data.ig)) return;
+    nezet = e.data;
+    if (!magas) {
+      magas = true;
+      gyoker.classList.add("magas");
+      new ResizeObserver(() => { szol("magassag", document.body.getBoundingClientRect().height); kovet(); }).observe(document.body);
+    }
+    kovet();
+  });
+  szol("kesz");
+}
+
 /* ===== IDŐPONTFOGLALÁS (Cal.com) ===== */
 let foglalas = null, naptarSzam = 0;
 function foglalhato(tavol) {
@@ -379,7 +424,7 @@ function naptarMutat(cel, cim, leiras) {
   Cal("init", ns, { origin: "https://app.cal.com" });
   Cal.ns[ns]("inline", { elementOrSelector: "#" + ns, calLink: link, config: { theme: "dark", layout: "month_view", ...adat } });
   Cal.ns[ns]("ui", { theme: "dark", layout: "month_view" });
-  $("foglalas").scrollIntoView();
+  gorgess($("foglalas"));
 }
 
 function ujra(id) { rajzol(); const e = $(id); if (e) (e.disabled ? e.parentElement.querySelector("button:not(:disabled)") : e).focus({ preventScroll: true }); }
@@ -491,10 +536,10 @@ $("foglal").addEventListener("click", naptarNyit);
 $("ir").addEventListener("click", () => { const nyitva = $("ir-mod").hidden; $("ir-mod").hidden = !nyitva; $("ir").setAttribute("aria-expanded", nyitva); });
 $("beszel").addEventListener("click", () => beszelgetesNyit(true));
 $("beszel-fent").addEventListener("click", e => { e.preventDefault(); beszelgetesNyit(false); });
-$("also-gomb").addEventListener("click", e => { e.preventDefault(); $("osszesito").scrollIntoView(); });
+$("also-gomb").addEventListener("click", e => { e.preventDefault(); gorgess($("osszesito")); });
 $("masol").addEventListener("click", async () => {
   let u = "Kimásoltam, már csak be kell illesztened.";
-  try { await navigator.clipboard.writeText(szoveg); } catch { u = "Nem sikerült a másolás. Jelöld ki fent a tételeket, vagy készíts róla képernyőképet."; }
+  try { await navigator.clipboard.writeText(szoveg).catch(regiMasolas); } catch { u = "Nem sikerült a másolás. Jelöld ki fent a tételeket, vagy készíts róla képernyőképet."; }
   $("masol-uzenet").textContent = u; $("masol-uzenet").hidden = false;
 });
 // Közvetlen link egy-egy fajtához: .../kalkulator/#eskuvo, #portre, #kormos, #rendezveny
