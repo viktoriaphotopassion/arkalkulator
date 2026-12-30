@@ -68,6 +68,8 @@ input:checked+.doboz .jel{border-color:var(--arany);background:var(--arany);box-
 .napok{display:flex;gap:.5rem}
 .napok .doboz{display:grid;grid-template-columns:auto;place-items:center;min-height:44px;padding:.4rem .9rem;color:var(--vilagos)}
 .alcim{margin:.75rem 0 0;font-weight:500;color:var(--vilagos)}
+.darab{width:4.5rem;height:44px;text-align:center;font:600 1rem var(--alap);color:var(--vilagos);background:var(--sotet);border:1px solid var(--lila);border-radius:10px;appearance:textfield;-moz-appearance:textfield}
+.darab::-webkit-inner-spin-button,.darab::-webkit-outer-spin-button{appearance:none;margin:0}
 .megj{font-size:.9rem;margin-top:.75rem}
 aside{position:sticky;top:1.25rem;background:var(--sotet);border-radius:18px;padding:1.5rem}
 aside ul{list-style:none;margin:1rem 0;padding:0}
@@ -111,7 +113,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
   <form id="urlap">
     <fieldset><legend>Mit fotózzunk?</legend><div class="fajtak" id="fajtak"></div></fieldset>
     <fieldset><legend>Melyik csomag illik hozzád?</legend><div class="lista" id="csomagok"></div></fieldset>
-    <fieldset id="extra-resz"><legend>Kérsz még valamit?</legend><div class="lista" id="extrak"></div></fieldset>
+    <fieldset id="extra-resz"><legend id="extra-cim">Kérsz még valamit?</legend><div class="lista" id="extrak"></div></fieldset>
     <fieldset id="hely-resz"><legend>Hol fotózzunk?</legend>
       <div class="lista" id="helyek"></div>
       <div class="cimsor" id="cim-sor">
@@ -188,7 +190,8 @@ const HELYEK = [
   { id: "ndustrial", nev: "NDustrial Studios", info: "Budapest VIII., Asztalos Sándor út 12.", ar: 10000, studio: [14000, 14000], csakPortre: true },
   { id: "lightroom", nev: "Studio Lightroom", info: "Budapest IV., Károlyi István utca 10.", ar: 10000, studio: [14000, 15000], csakPortre: true }
 ];
-// Extrák: "db" = léptethető darabszám, "pipa" = be- és kikapcsolható.
+// Extrák: "db" = léptethető darabszám, "pipa" = be- és kikapcsolható,
+// "ossz" = az összes darabot kérdezi, és csak a "benne" feletti részt számolja fel.
 const KEP = ar => ({ id: "kep", tipus: "db", nev: "Extra retusált kép", info: "A csomagban lévő képeken felül", ar, max: 50 });
 const CIMLAP = { id: "cimlap", tipus: "pipa", nev: "Címlap kiegészítő", info: "Megjelenés egy nemzetközi fotómagazin címlapján, és A3-as vászonkép a faladra", ar: 70000 };
 const SMINK = { id: "smink", tipus: "pipa", nev: "Profi smink", info: "Sminkes készít fel a fotózásra", ar: 14000 };
@@ -209,7 +212,8 @@ const FAJTAK = [
   ]},
   { id: "rendezveny", nev: "Rendezvény", jovahagyas: true, csomagok: [
     { id: "tanc", cal: "szinpadi-tancmusor", nev: "Színpadi táncműsor", info: "3 óra, 20 műsorszám és csoportképek, kb. 300–500 kép", ar: 100000,
-      extrak: [{ id: "szam", tipus: "db", nev: "Műsorszám 20 felett", info: "Ha például 28 szám lesz, állítsd 8-ra", ar: 4000, max: 100 }], hely: true, alap: true },
+      extraCim: "Mekkora lesz a műsor?",
+      extrak: [{ id: "szam", tipus: "ossz", nev: "Műsorszám", kerdes: "Összesen hány műsorszám lesz?", info: "20 műsorszámig az alapárban van, utána 4 000 Ft/műsorszám", benne: 20, ar: 4000, max: 200 }], hely: true, alap: true },
     { id: "oras", cal: "rendezvenyfotozas", hosszak: [2, 3, 4, 6], nev: "Workshop, koncert, konferencia", info: "35 000 Ft/óra, legalább 2 óra", ar: 70000,
       extrak: [{ id: "tovabbi", tipus: "db", nev: "További óra", info: "A 2 órán felül", ar: 35000, max: 22 }], hely: true }
   ]},
@@ -241,8 +245,10 @@ function rajzol() {
   $("fajtak").innerHTML = FAJTAK.map(x => `<label class="opcio"><input type="radio" name="fajta" id="f-${x.id}" value="${x.id}"${x === f ? " checked" : ""}><span class="doboz">${x.nev}</span></label>`).join("");
   $("csomagok").innerHTML = f.csomagok.map(x => opcio("radio", "csomag", "c-" + x.id, x.id, x === c, x.nev, x.info, ft(x.ar))).join("");
   $("extra-resz").hidden = !c.extrak.length;
+  $("extra-cim").textContent = c.extraCim || "Kérsz még valamit?";
   $("extrak").innerHTML = c.extrak.map(e => {
-    const v = s.extra[kulcs(e)] || 0;
+    const v = s.extra[kulcs(e)] || e.benne || 0;
+    if (e.tipus === "ossz") return `<div class="sor"><label for="n-${e.id}"><b>${e.kerdes}</b><small>${e.info}</small></label><div class="lepteto"><button type="button" id="m-${e.id}" data-e="${e.id}" data-d="-1" aria-label="Kevesebb"${v > 1 ? "" : " disabled"}>−</button><input class="darab" id="n-${e.id}" data-e="${e.id}" type="number" inputmode="numeric" min="1" max="${e.max}" value="${v}"><button type="button" id="p-${e.id}" data-e="${e.id}" data-d="1" aria-label="Több"${v < e.max ? "" : " disabled"}>+</button></div></div>`;
     if (e.tipus === "pipa") return opcio("checkbox", "extra", "e-" + e.id, e.id, v, e.nev, e.info, "+" + ft(e.ar));
     return `<div class="sor"><div><b>${e.nev}</b><small>${e.info}. ${ft(e.ar)}/db</small></div><div class="lepteto" role="group" aria-label="${e.nev}"><button type="button" id="m-${e.id}" data-e="${e.id}" data-d="-1" aria-label="Kevesebb"${v ? "" : " disabled"}>−</button><output aria-live="polite">${v}</output><button type="button" id="p-${e.id}" data-e="${e.id}" data-d="1" aria-label="Több"${v < e.max ? "" : " disabled"}>+</button></div></div>`;
   }).join("").replace(/(Extra óra.*?|További óra.*?)\/db/g, "$1/óra").replace(/(Műsorszám.*?)\/db/g, "$1/szám");
@@ -264,7 +270,12 @@ function szamol() {
   if (s.kod) $("kod-uzenet").textContent = `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.`;
   if (kodos && s.kod) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
   for (const e of c.extrak) {
-    const v = Number(s.extra[kulcs(e)] || 0);
+    const v = Number(s.extra[kulcs(e)] || e.benne || 0);
+    if (e.tipus === "ossz") {
+      const plusz = Math.max(0, v - e.benne);
+      t.push([`${e.nev}, összesen ${v}\u00a0db${plusz ? ` (${plusz} plusz)` : ""}`, plusz * e.ar]);
+      continue;
+    }
     if (v) t.push([e.tipus === "db" ? `${e.nev}, ${v}\u00a0${/óra/.test(e.nev) ? "óra" : "db"}` : e.nev, v * e.ar]);
   }
   let hianyzik = false;
@@ -431,11 +442,19 @@ async function kodEllenoriz(vege) {
 $("kod").addEventListener("input", () => kodEllenoriz(false));
 $("kod").addEventListener("change", () => kodEllenoriz(true));
 $("kod").addEventListener("keydown", e => { if (e.key === "Enter") kodEllenoriz(true); });
+$("extrak").addEventListener("input", e => {
+  const i = e.target;
+  if (!i.dataset.e) return;
+  const x = csomag().extrak.find(y => y.id === i.dataset.e), n = Math.round(Number(i.value));
+  s.extra[kulcs(x)] = n >= 1 ? Math.min(x.max, n) : 0;   // üres mezőnél az alapárban lévő darabbal számol
+  szamol();
+});
+$("extrak").addEventListener("change", e => { if (e.target.dataset.e) rajzol(); });
 $("extrak").addEventListener("click", e => {
   const b = e.target.closest("button[data-e]");
   if (!b) return;
   const x = csomag().extrak.find(y => y.id === b.dataset.e), k = kulcs(x);
-  s.extra[k] = Math.min(x.max, Math.max(0, (s.extra[k] || 0) + Number(b.dataset.d)));
+  s.extra[k] = Math.min(x.max, Math.max(x.benne ? 1 : 0, (s.extra[k] || x.benne || 0) + Number(b.dataset.d)));
   ujra(b.id);
 });
 $("foglal").addEventListener("click", naptarNyit);
