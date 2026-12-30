@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
       <p class="megj" id="studio-megj"></p>
       <p class="megj" id="km-hiba" role="status"></p>
     </fieldset>
-    <p class="megj" id="muterem">Ez a fotózás az érdi műteremben van, kiszállási díj nincs.</p>
+    <p class="megj" id="muterem">Ez a fotózás az érdi műtermemben van, kiszállási díj nincs.</p>
     <fieldset id="kod-resz" class="kod-resz"><legend>Van kedvezménykódod?</legend>
       <div class="sor">
         <label for="kod"><b>Kedvezménykód</b><small>Korábbi vendégeimnek, a csomag alapárából.</small></label>
@@ -156,13 +156,13 @@ const KEDVEZMENY = { szazalek: 20, fajtak: ["portre", "eskuvo"], lenyomat: "9883
 const KM_DIJ = 200;        // Ft/km, oda-vissza számolva
 const KM_HATAR = 50;       // eddig fix a kiszállás
 const HELYEK = [
-  { id: "muterem", nev: "Érdi műterem", ar: 0, csakPortre: true },
+  { id: "muterem", nev: "Érdi műtermem", ar: 0, csakPortre: true },
   { id: "erd", nev: "Érd és kb. 15 km-es környéke", info: "Például Diósd, Tárnok, Sóskút, Százhalombatta", ar: 0 },
   { id: "bp", nev: "Budapest, vagy Érdtől 50 km-ig", info: "Például Páty, Szentendre, Szigetmonostor, Agárd", ar: 10000 },
   { id: "tavol", nev: "50 km-nél messzebb", info: "Például Veszprém, ez kb. 38 000 Ft", ar: null },
-  // Bérelt stúdiók: "studio" az óradíj [hétköznap, hétvége], "ar" a kiszállás. Árak: a stúdiók weboldala, 2026. december 30.
+  // Bérelt stúdiók: "studio" az óradíj [hétköznap, hétvége], "ar" a kiszállás, "egyorasFelar" a stúdió felára (%) 1 órás bérlésnél. Árak: a stúdiók weboldala, 2026. december 30.
   { id: "kekmadar", nev: "Kékmadár Fotóstúdió", info: "Törökbálint, Géza fejedelem útja 12.", ar: 0, studio: [14000, 14000], csakPortre: true },
-  { id: "feszek", nev: "Fészek VIP Stúdió", info: "Budapest XIV., Thököly út 68.", ar: 10000, studio: [8000, 8500], csakPortre: true },
+  { id: "feszek", nev: "Fészek VIP Stúdió", info: "Budapest XIV., Thököly út 68.", ar: 10000, studio: [8000, 8500], egyorasFelar: 30, csakPortre: true },
   { id: "ndustrial", nev: "NDustrial Studios", info: "Budapest VIII., Asztalos Sándor út 12.", ar: 10000, studio: [14000, 14000], csakPortre: true },
   { id: "lightroom", nev: "Studio Lightroom", info: "Budapest IV., Károlyi István utca 10.", ar: 10000, studio: [14000, 15000], csakPortre: true }
 ];
@@ -172,12 +172,12 @@ const CIMLAP = { id: "cimlap", tipus: "pipa", nev: "Címlap kiegészítő", info
 const SMINK = { id: "smink", tipus: "pipa", nev: "Profi smink", info: "Sminkes készít fel a fotózásra", ar: 14000 };
 const ORA = { id: "ora", tipus: "db", nev: "Extra óra", info: "Ha tovább maradnék veletek", ar: 30000, max: 8 };
 const PAROS = { id: "paros", tipus: "pipa", nev: "Páros kreatív fotózás egy külön napon", info: "90 perc, 20 retusált kép. A kiszállás egy alkalomra szól, ha ez máshol lesz, megbeszéljük.", ar: 80000 };
-// "studioOra": ennyi órára béreljük a stúdiót (fotózás + 1 óra előkészület és pakolás).
+// "studioOra": ennyi órára béreljük a stúdiót (a fotózás ideje).
 const FAJTAK = [
   { id: "portre", nev: "Portré", csomagok: [
-    { id: "mini", nev: "Mini", info: "25 perc, 3 retusált kép. Csak a meghirdetett mini napokon, az érdi műteremben.", ar: 35000, extrak: [KEP(4000)], hely: false, nincsKedvezmeny: true },
-    { id: "normal", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 2, alap: true },
-    { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 3 }
+    { id: "mini", nev: "Mini", info: "25 perc, 3 retusált kép. Csak a meghirdetett mini napokon, az érdi műtermemben.", ar: 35000, extrak: [KEP(4000)], hely: false, nincsKedvezmeny: true },
+    { id: "normal", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 1, alap: true },
+    { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 2 }
   ]},
   { id: "eskuvo", nev: "Esküvő", csomagok: [
     { id: "kis", nev: "Kis esküvő", info: "3 óra, kb. 120 kép. Szertartás, gratuláció, csoportképek és 30 perc páros fotózás.", ar: 110000, foglalo: 30, extrak: [ORA, PAROS], hely: true, alap: true },
@@ -186,7 +186,7 @@ const FAJTAK = [
     { id: "csakparos", nev: "Csak páros kreatív", info: "90 perc külön napon, 20 retusált kép. Jegyesfotónak is jó. Ha az esküvőt is én fotózom, válassz fent esküvőt, és ott add hozzá.", ar: 110000, extrak: [], hely: true }
   ]},
   { id: "kormos", nev: "Körmös versenymunka", csomagok: [
-    { id: "kormos", nev: "Körmös versenymunka", info: "2 óra az érdi műteremben, 2 retusált kép", ar: 60000, extrak: [KEP(5000)], hely: false, alap: true }
+    { id: "kormos", nev: "Körmös versenymunka", info: "2 óra az érdi műtermemben, 2 retusált kép", ar: 60000, extrak: [KEP(5000)], hely: false, alap: true }
   ]},
   { id: "rendezveny", nev: "Rendezvény", csomagok: [
     { id: "tanc", nev: "Színpadi táncműsor", info: "3 óra, 20 műsorszám és csoportképek, kb. 300–500 kép", ar: 100000,
@@ -208,7 +208,8 @@ const kulcs = e => s.fajta + "-" + e.id;
 const helyek = () => HELYEK.filter(h => !h.csakPortre || s.fajta === "portre");
 const hely = () => helyek().find(h => h.id === s.hely) || helyek()[0];
 
-const berlet = (h, c) => h.studio[s.nap] * c.studioOra;
+const felar = (h, c) => c.studioOra === 1 && h.egyorasFelar || 0;
+const berlet = (h, c) => Math.round(h.studio[s.nap] * c.studioOra * (100 + felar(h, c)) / 100);
 
 const opcio = (tipus, nev, id, ertek, be, cim, info, ar) =>
   `<label class="opcio"><input type="${tipus}" name="${nev}" id="${id}" value="${ertek}"${be ? " checked" : ""}><span class="doboz"><span class="jel"></span><b>${cim}</b><span class="ar">${ar}</span>${info ? `<small>${info}</small>` : ""}</span></label>`;
@@ -246,7 +247,7 @@ function szamol() {
   const st = c.hely && hely().studio;
   $("nap-sor").hidden = !st || st[0] === st[1];
   $("studio-megj").hidden = !st;
-  if (st) $("studio-megj").textContent = `A stúdiót ${c.studioOra} órára béreljük, hogy az előkészület és a pakolás is kényelmesen beleférjen. Az óradíj ${ft(st[s.nap])}, a stúdió 2026. decemberi árlistája szerint, ez változhat.`;
+  if (st) $("studio-megj").textContent = `A stúdiót a fotózás idejére, ${c.studioOra} órára béreljük. Az óradíj ${ft(st[s.nap])}${felar(hely(), c) ? `, és egyórás bérlésnél a stúdió ${felar(hely(), c)}% felárat kér` : ""}. Ez a stúdió 2026. decemberi ára, változhat.`;
   if (tavol) {
     const nyers = $("km").value, km = Math.round(Number(nyers));
     if (nyers && km > KM_HATAR && km <= 1000) t.push([`Kiszállás, ${km} km Érdtől`, km * 2 * KM_DIJ]);
@@ -259,8 +260,8 @@ function szamol() {
     const h = hely(), ketar = h.studio[0] !== h.studio[1];
     t.push([`${h.nev}, ${c.studioOra} óra bérlés${ketar ? (s.nap ? ", hétvégén vagy ünnepnapon" : ", hétköznap") : ""}`, berlet(h, c)]);
     t.push(["Kiszállás", h.ar]);
-  } else if (c.hely) t.push([hely().id === "muterem" ? "Érdi műterem" : `Kiszállás: ${hely().nev}`, hely().ar]);
-  else t.push(["Érdi műterem", 0]);
+  } else if (c.hely) t.push([hely().id === "muterem" ? "Érdi műtermem" : `Kiszállás: ${hely().nev}`, hely().ar]);
+  else t.push(["Érdi műtermem", 0]);
   $("km-hiba").textContent = hiba;
   $("km-hiba").hidden = !hiba;
 
