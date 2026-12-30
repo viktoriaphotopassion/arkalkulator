@@ -58,6 +58,9 @@ input:checked+.doboz .jel{border-color:var(--arany);background:var(--arany);box-
 .km input,#kod{width:7rem;font:500 1rem var(--alap);color:var(--vilagos);background:var(--sotet);border:1px solid var(--lila);border-radius:10px;padding:.65rem .8rem}
 #kod{width:10rem;text-transform:uppercase}
 #kod::placeholder{text-transform:none}
+.napok{display:flex;gap:.5rem}
+.napok .doboz{display:grid;grid-template-columns:auto;place-items:center;min-height:44px;padding:.4rem .9rem;color:var(--vilagos)}
+.alcim{margin:.75rem 0 0;font-weight:500;color:var(--vilagos)}
 .megj{font-size:.9rem;margin-top:.75rem}
 aside{position:sticky;top:1.25rem;background:var(--sotet);border-radius:18px;padding:1.5rem}
 aside ul{list-style:none;margin:1rem 0;padding:0}
@@ -77,6 +80,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
  .racs{grid-template-columns:minmax(0,1fr)}
  aside{position:static;scroll-margin-top:1rem}
  .also{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:1rem;background:var(--sotet);border-top:1px solid var(--vonal);padding:.6rem 1rem}
+ #nap-sor{grid-template-columns:minmax(0,1fr)}
  .also span{font-size:.85rem}
  .also strong{display:block;font:600 1.7rem/1.1 var(--cim);color:var(--arany);font-variant-numeric:lining-nums;white-space:nowrap}
  .also .gomb{width:auto;min-height:44px;padding:.6rem 1.25rem}
@@ -89,8 +93,8 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 <header class="keret">
   <p class="marka"><a href="https://www.viktoriaphotopassion.com/">Viktoria Photo Passion</a></p>
   <h1>Mennyibe kerül a fotózásod?</h1>
-  <p>Ambrus Viktória Kamilla fotográfus vagyok, a Viktoria Photo Passion fotósa. Ez az én árkalkulátorom, a <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a> weboldalhoz tartozik.</p>
-  <p>Kattintsd össze, mire van szükséged, és rögtön látod a végösszeget. Ha tetszik, egy gombnyomással el is küldheted nekem.</p>
+  <p>Ambrus Viktória Kamilla fotográfus vagyok, a Viktoria Photo Passion fotósa. Ez az én árkalkulátorom, amelyhez a <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a> weboldalról jutottál el.</p>
+  <p>Kattints rá, mire van szükséged, és rögtön látod a végösszeget. Ha kész vagy, akkor egy gombnyomással küldd is el nekem.</p>
 </header>
 
 <main class="keret racs">
@@ -104,6 +108,14 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
         <label for="km"><b>Hány km-re van Érdtől?</b><small>Egy irányban, közúton. 200 Ft/km oda-vissza.</small></label>
         <input id="km" type="number" inputmode="numeric" min="51" max="1000" step="1" placeholder="pl. 95" aria-describedby="km-hiba">
       </div>
+      <div class="sor km" id="nap-sor" role="radiogroup" aria-label="Milyen napon fotózzunk?">
+        <div><b>Milyen napon fotózzunk?</b><small>A stúdió ára ettől függ.</small></div>
+        <div class="napok">
+          <label class="opcio"><input type="radio" name="nap" id="nap-0" value="0" checked><span class="doboz">Hétköznap</span></label>
+          <label class="opcio"><input type="radio" name="nap" id="nap-1" value="1"><span class="doboz">Hétvége, ünnep</span></label>
+        </div>
+      </div>
+      <p class="megj" id="studio-megj"></p>
       <p class="megj" id="km-hiba" role="status"></p>
     </fieldset>
     <p class="megj" id="muterem">Ez a fotózás az érdi műteremben van, kiszállási díj nincs.</p>
@@ -147,18 +159,25 @@ const HELYEK = [
   { id: "muterem", nev: "Érdi műterem", ar: 0, csakPortre: true },
   { id: "erd", nev: "Érd és kb. 15 km-es környéke", info: "Például Diósd, Tárnok, Sóskút, Százhalombatta", ar: 0 },
   { id: "bp", nev: "Budapest, vagy Érdtől 50 km-ig", info: "Például Páty, Szentendre, Szigetmonostor, Agárd", ar: 10000 },
-  { id: "tavol", nev: "50 km-nél messzebb", info: "Például Veszprém, ez kb. 38 000 Ft", ar: null }
+  { id: "tavol", nev: "50 km-nél messzebb", info: "Például Veszprém, ez kb. 38 000 Ft", ar: null },
+  // Bérelt stúdiók: "studio" az óradíj [hétköznap, hétvége], "ar" a kiszállás. Árak: a stúdiók weboldala, 2026. december 30.
+  { id: "kekmadar", nev: "Kékmadár Fotóstúdió", info: "Törökbálint, Géza fejedelem útja 12.", ar: 0, studio: [14000, 14000], csakPortre: true },
+  { id: "feszek", nev: "Fészek VIP Stúdió", info: "Budapest XIV., Thököly út 68.", ar: 10000, studio: [8000, 8500], csakPortre: true },
+  { id: "ndustrial", nev: "NDustrial Studios", info: "Budapest VIII., Asztalos Sándor út 12.", ar: 10000, studio: [14000, 14000], csakPortre: true },
+  { id: "lightroom", nev: "Studio Lightroom", info: "Budapest IV., Károlyi István utca 10.", ar: 10000, studio: [14000, 15000], csakPortre: true }
 ];
 // Extrák: "db" = léptethető darabszám, "pipa" = be- és kikapcsolható.
 const KEP = ar => ({ id: "kep", tipus: "db", nev: "Extra retusált kép", info: "A csomagban lévő képeken felül", ar, max: 50 });
 const CIMLAP = { id: "cimlap", tipus: "pipa", nev: "Címlap kiegészítő", info: "Megjelenés egy nemzetközi fotómagazin címlapján, és A3-as vászonkép a faladra", ar: 70000 };
+const SMINK = { id: "smink", tipus: "pipa", nev: "Profi smink", info: "Sminkes készít fel a fotózásra", ar: 14000 };
 const ORA = { id: "ora", tipus: "db", nev: "Extra óra", info: "Ha tovább maradnék veletek", ar: 30000, max: 8 };
 const PAROS = { id: "paros", tipus: "pipa", nev: "Páros kreatív fotózás egy külön napon", info: "90 perc, 20 retusált kép. A kiszállás egy alkalomra szól, ha ez máshol lesz, megbeszéljük.", ar: 80000 };
+// "studioOra": ennyi órára béreljük a stúdiót (fotózás + 1 óra előkészület és pakolás).
 const FAJTAK = [
   { id: "portre", nev: "Portré", csomagok: [
     { id: "mini", nev: "Mini", info: "25 perc, 3 retusált kép. Csak a meghirdetett mini napokon, az érdi műteremben.", ar: 35000, extrak: [KEP(4000)], hely: false, nincsKedvezmeny: true },
-    { id: "normal", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), CIMLAP], hely: true, alap: true },
-    { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), CIMLAP], hely: true }
+    { id: "normal", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 2, alap: true },
+    { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 3 }
   ]},
   { id: "eskuvo", nev: "Esküvő", csomagok: [
     { id: "kis", nev: "Kis esküvő", info: "3 óra, kb. 120 kép. Szertartás, gratuláció, csoportképek és 30 perc páros fotózás.", ar: 110000, foglalo: 30, extrak: [ORA, PAROS], hely: true, alap: true },
@@ -180,7 +199,7 @@ const FAJTAK = [
 
 const $ = id => document.getElementById(id);
 const ft = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0Ft";
-const s = { fajta: "portre", csomag: {}, extra: {}, hely: "", kod: "" };
+const s = { fajta: "portre", csomag: {}, extra: {}, hely: "", nap: 0, kod: "" };
 FAJTAK.forEach(f => s.csomag[f.id] = f.csomagok.find(c => c.alap).id);
 
 const fajta = () => FAJTAK.find(f => f.id === s.fajta);
@@ -188,6 +207,8 @@ const csomag = () => fajta().csomagok.find(c => c.id === s.csomag[s.fajta]);
 const kulcs = e => s.fajta + "-" + e.id;
 const helyek = () => HELYEK.filter(h => !h.csakPortre || s.fajta === "portre");
 const hely = () => helyek().find(h => h.id === s.hely) || helyek()[0];
+
+const berlet = (h, c) => h.studio[s.nap] * c.studioOra;
 
 const opcio = (tipus, nev, id, ertek, be, cim, info, ar) =>
   `<label class="opcio"><input type="${tipus}" name="${nev}" id="${id}" value="${ertek}"${be ? " checked" : ""}><span class="doboz"><span class="jel"></span><b>${cim}</b><span class="ar">${ar}</span>${info ? `<small>${info}</small>` : ""}</span></label>`;
@@ -204,7 +225,7 @@ function rajzol() {
   }).join("").replace(/(Extra óra.*?|További óra.*?)\/db/g, "$1/óra").replace(/(Műsorszám.*?)\/db/g, "$1/szám");
   $("hely-resz").hidden = !c.hely;
   $("muterem").hidden = c.hely;
-  $("helyek").innerHTML = helyek().map(h => opcio("radio", "hely", "h-" + h.id, h.id, h === hely(), h.nev, h.info, h.ar === null ? "200\u00a0Ft/km" : h.ar ? "+" + ft(h.ar) : "Benne van")).join("");
+  $("helyek").innerHTML = helyek().map((h, i, m) => (h.studio && !m[i - 1].studio ? '<p class="alcim">Vagy egy bérelt fotóstúdióban, a bérleti díjjal és a kiszállással együtt:</p>' : "") + opcio("radio", "hely", "h-" + h.id, h.id, h === hely(), h.nev, h.info, h.studio ? "+" + ft(h.ar + berlet(h, c)) : h.ar === null ? "200\u00a0Ft/km" : h.ar ? "+" + ft(h.ar) : "Benne van")).join("");
   szamol();
 }
 
@@ -213,7 +234,7 @@ function szamol() {
   const c = csomag(), t = [[fajta().nev === c.nev ? c.nev : `${fajta().nev}, ${c.nev}`, c.ar]];
   const kodos = KEDVEZMENY.fajtak.includes(s.fajta);
   $("kod-resz").hidden = !kodos;
-  if (s.kod) $("kod-uzenet").textContent = c.nincsKedvezmeny ? "A kódod jó, de a Mini portréra nem érvényes. A Normál és a Plusz csomagnál levonom." : `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.`;
+  if (s.kod) $("kod-uzenet").textContent = c.nincsKedvezmeny ? "A kód a Mini portréra nem vonatkozik." : `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.`;
   if (kodos && s.kod && !c.nincsKedvezmeny) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
   for (const e of c.extrak) {
     const v = Number(s.extra[kulcs(e)] || 0);
@@ -222,6 +243,10 @@ function szamol() {
   let hianyzik = false, hiba = "";
   const tavol = c.hely && hely().ar === null;
   $("km-sor").hidden = !tavol;
+  const st = c.hely && hely().studio;
+  $("nap-sor").hidden = !st || st[0] === st[1];
+  $("studio-megj").hidden = !st;
+  if (st) $("studio-megj").textContent = `A stúdiót ${c.studioOra} órára béreljük, hogy az előkészület és a pakolás is kényelmesen beleférjen. Az óradíj ${ft(st[s.nap])}, a stúdió 2026. decemberi árlistája szerint, ez változhat.`;
   if (tavol) {
     const nyers = $("km").value, km = Math.round(Number(nyers));
     if (nyers && km > KM_HATAR && km <= 1000) t.push([`Kiszállás, ${km} km Érdtől`, km * 2 * KM_DIJ]);
@@ -230,6 +255,10 @@ function szamol() {
       t.push(["Kiszállás", null]);
       hiba = !nyers ? "Írd be a távolságot, és hozzáadom a kiszállást." : km > 1000 ? "Ilyen messzire egyedi ajánlatot adok, írj nyugodtan." : "50 km-ig a fix díj él, válaszd fent a „Budapest, vagy Érdtől 50 km-ig” lehetőséget.";
     }
+  } else if (c.hely && hely().studio) {
+    const h = hely(), ketar = h.studio[0] !== h.studio[1];
+    t.push([`${h.nev}, ${c.studioOra} óra bérlés${ketar ? (s.nap ? ", hétvégén vagy ünnepnapon" : ", hétköznap") : ""}`, berlet(h, c)]);
+    t.push(["Kiszállás", h.ar]);
   } else if (c.hely) t.push([hely().id === "muterem" ? "Érdi műterem" : `Kiszállás: ${hely().nev}`, hely().ar]);
   else t.push(["Érdi műterem", 0]);
   $("km-hiba").textContent = hiba;
@@ -260,6 +289,7 @@ $("urlap").addEventListener("change", e => {
   if (i.name === "fajta") { s.fajta = i.value; history.replaceState(null, "", "#" + i.value); }
   else if (i.name === "csomag") s.csomag[s.fajta] = i.value;
   else if (i.name === "hely") s.hely = i.value;
+  else if (i.name === "nap") s.nap = Number(i.value);
   else if (i.name === "extra") s.extra[s.fajta + "-" + i.value] = i.checked ? 1 : 0;
   else return;
   ujra(i.id);
