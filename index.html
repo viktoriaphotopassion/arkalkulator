@@ -82,6 +82,9 @@ aside li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;padding:
 .apro{font-size:.85rem;margin-top:1rem}
 .also{display:none}
 .kod-resz{margin-top:2.25rem}
+#foglalas{padding-bottom:3rem;scroll-margin-top:1rem}
+#foglalas p{margin-top:.6rem;max-width:70ch}
+#naptar{margin-top:1.25rem;min-height:420px}
 footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 @media(max-width:860px){
  .racs{grid-template-columns:minmax(0,1fr)}
@@ -142,13 +145,22 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
     <ul id="tetelek"></ul>
     <div class="vegso"><span id="vegso-cimke">Végösszeg</span><span class="osszeg" id="osszeg" aria-live="polite"></span></div>
     <p class="fogl" id="foglalo"></p>
-    <a class="gomb" id="level" href="#">Érdekel, írok Vikinek</a>
+    <button class="gomb" id="foglal" type="button">Időpontot foglalok</button>
+    <p class="apro" id="foglal-megj"></p>
+    <a class="gomb masod" id="level" href="#">Érdekel, írok Vikinek</a>
     <button class="gomb masod" id="masol" type="button">Összeállítás másolása</button>
     <p class="apro" id="masol-uzenet" role="status" hidden></p>
-    <p class="apro">A gomb a leveleződet nyitja meg, benne az összeállítással. Ha nem nyílik meg, másold ki, és küldd el ide: <a href="mailto:info@viktoriaphotopassion.com">info@viktoriaphotopassion.com</a></p>
+    <p class="apro">Az „írok Vikinek” gomb a leveleződet nyitja meg, benne az összeállítással. Ha nem nyílik meg, másold ki, és küldd el ide: <a href="mailto:info@viktoriaphotopassion.com">info@viktoriaphotopassion.com</a></p>
     <p class="apro">Alanyi adómentes vállalkozó vagyok, az árakra nem jön ÁFA. A kalkulátor tájékoztató jellegű, a pontos részleteket mindig együtt beszéljük meg.</p>
   </aside>
 </main>
+
+<section class="keret" id="foglalas" aria-labelledby="fogl-cim" hidden>
+  <h2 id="fogl-cim">Válassz időpontot</h2>
+  <p id="fogl-szoveg"></p>
+  <div id="naptar"></div>
+  <p class="apro">A foglalást a Cal.com kezeli. <a id="fogl-link" href="#" target="_blank" rel="noopener">Ha nem jelenik meg a naptár, itt is megnyithatod.</a></p>
+</section>
 
 <div class="also"><span><span id="also-cimke">Végösszeg</span><strong id="also-osszeg"></strong></span><a class="gomb" href="#osszesito" id="also-gomb">Összesítő</a></div>
 
@@ -158,6 +170,8 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 {
 /* ===== ÁRAK: ha változik valami, csak ezt a részt kell átírni ===== */
 const EMAIL = "info@viktoriaphotopassion.com";
+// Időpontfoglalás: a csomagoknál a "cal" a Cal.com foglalási típus linkje, a "hosszak" a választható órák.
+const CAL = "viktoriaphotopassion";
 const FOGLALO = { szazalek: 20, minimum: 10000 };   // az esküvői csomagoknál külön "foglalo: 30" áll
 // Kedvezmény a portré és az esküvő csomagok alapárából (extrákra, kiszállásra és a "nincsKedvezmeny" jelű csomagra nem).
 // A kód csak lenyomatként (SHA-256, nagybetűvel) szerepel, mert ez a fájl nyilvános.
@@ -184,22 +198,22 @@ const PAROS = { id: "paros", tipus: "pipa", nev: "Páros kreatív fotózás egy 
 const FAJTAK = [
   { id: "portre", nev: "Portré", csomagok: [
     { id: "mini", nev: "Mini", info: "25 perc, 3 retusált kép. Csak a meghirdetett mini napokon, az érdi műtermemben.", ar: 35000, extrak: [KEP(4000)], hely: false, nincsKedvezmeny: true },
-    { id: "normal", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 1, alap: true },
-    { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 2 }
+    { id: "normal", cal: "portrefotozas-erdi-studioban", nev: "Normál", info: "60 perc, 10 retusált kép", ar: 70000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 1, alap: true },
+    { id: "plusz", cal: "portre-plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), SMINK, CIMLAP], hely: true, studioOra: 2 }
   ]},
-  { id: "eskuvo", nev: "Esküvő", csomagok: [
-    { id: "kis", nev: "Kis esküvő", info: "3 óra, kb. 120 kép. Szertartás, gratuláció, csoportképek és 30 perc páros fotózás.", ar: 110000, foglalo: 30, extrak: [ORA, PAROS], hely: true, alap: true },
-    { id: "fel", nev: "Fél nap", info: "6 óra, kb. 250 kép. A készülődés végétől a vacsoráig.", ar: 230000, foglalo: 30, extrak: [ORA, PAROS], hely: true },
-    { id: "egesz", nev: "Egész nap", info: "8 óra, kb. 350 kép. Egy vagy két szertartás, vacsora, tánc, tortavágás.", ar: 300000, foglalo: 30, extrak: [ORA, PAROS], hely: true },
-    { id: "csakparos", nev: "Csak páros kreatív", info: "90 perc külön napon, 20 retusált kép. Jegyesfotónak is jó. Ha az esküvőt is én fotózom, válassz fent esküvőt, és ott add hozzá.", ar: 110000, extrak: [], hely: true }
+  { id: "eskuvo", nev: "Esküvő", jovahagyas: true, csomagok: [
+    { id: "kis", cal: "eskuvoi-ceremonia-fotozas", nev: "Kis esküvő", info: "3 óra, kb. 120 kép. Szertartás, gratuláció, csoportképek és 30 perc páros fotózás.", ar: 110000, foglalo: 30, extrak: [ORA, PAROS], hely: true, alap: true },
+    { id: "fel", cal: "eskuvo-fel-nap", nev: "Fél nap", info: "6 óra, kb. 250 kép. A készülődés végétől a vacsoráig.", ar: 230000, foglalo: 30, extrak: [ORA, PAROS], hely: true },
+    { id: "egesz", cal: "eskuvofotozas-teljes-nap", nev: "Egész nap", info: "8 óra, kb. 350 kép. Egy vagy két szertartás, vacsora, tánc, tortavágás.", ar: 300000, foglalo: 30, extrak: [ORA, PAROS], hely: true },
+    { id: "csakparos", cal: "paros-kreativ", azonnali: true, nev: "Csak páros kreatív", info: "90 perc külön napon, 20 retusált kép. Jegyesfotónak is jó. Ha az esküvőt is én fotózom, válassz fent esküvőt, és ott add hozzá.", ar: 110000, extrak: [], hely: true }
   ]},
   { id: "kormos", nev: "Körmös versenymunka", csomagok: [
-    { id: "kormos", nev: "Körmös versenymunka", info: "2 óra az érdi műtermemben, 2 retusált kép", ar: 60000, extrak: [KEP(5000)], hely: false, alap: true }
+    { id: "kormos", cal: "kormos-versenymunka", nev: "Körmös versenymunka", info: "2 óra az érdi műtermemben, 2 retusált kép", ar: 60000, extrak: [KEP(5000)], hely: false, alap: true }
   ]},
-  { id: "rendezveny", nev: "Rendezvény", csomagok: [
-    { id: "tanc", nev: "Színpadi táncműsor", info: "3 óra, 20 műsorszám és csoportképek, kb. 300–500 kép", ar: 100000,
+  { id: "rendezveny", nev: "Rendezvény", jovahagyas: true, csomagok: [
+    { id: "tanc", cal: "szinpadi-tancmusor", nev: "Színpadi táncműsor", info: "3 óra, 20 műsorszám és csoportképek, kb. 300–500 kép", ar: 100000,
       extrak: [{ id: "szam", tipus: "db", nev: "Műsorszám 20 felett", info: "Ha például 28 szám lesz, állítsd 8-ra", ar: 4000, max: 100 }], hely: true, alap: true },
-    { id: "oras", nev: "Workshop, koncert, konferencia", info: "35 000 Ft/óra, legalább 2 óra", ar: 70000,
+    { id: "oras", cal: "rendezvenyfotozas", hosszak: [2, 3, 4, 6], nev: "Workshop, koncert, konferencia", info: "35 000 Ft/óra, legalább 2 óra", ar: 70000,
       extrak: [{ id: "tovabbi", tipus: "db", nev: "További óra", info: "A 2 órán felül", ar: 35000, max: 22 }], hely: true }
   ]}
 ];
@@ -288,6 +302,43 @@ function szamol() {
   const level = `Szia Viki!\n\nEzt raktam össze a kalkulátorban:\n\n${szoveg}\n\nIdőpont, amire gondoltam: \nHelyszín: ${tavol ? $("cim").value.trim() : c.hely ? hely().nev : "Érdi műtermem"}\nA nevem: \nTelefonszámom: \n`;
   $("level").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Érdeklődés: " + t[0][0])}&body=${encodeURIComponent(level.replace(/\n/g, "\r\n"))}`;
   $("masol-uzenet").hidden = true;
+  foglalhato(tavol);
+}
+
+/* ===== IDŐPONTFOGLALÁS (Cal.com) ===== */
+let foglalas = null, naptarSzam = 0;
+function foglalhato(tavol) {
+  const c = csomag(), ora = c.hosszak && 2 + (s.extra[s.fajta + "-tovabbi"] || 0);
+  const ok = c.cal && (!ora || c.hosszak.includes(ora));
+  $("foglal").hidden = !ok;
+  $("level").classList.toggle("masod", !!ok);
+  $("foglal-megj").textContent = !c.cal ? "A Minire csak a meghirdetett mini napokon lehet időpontot foglalni. Ha érdekel, írj nekem."
+    : !ok ? `Online ${c.hosszak.join(", ").replace(/, (\d+)$/, " vagy $1")} órára tudsz időpontot foglalni. Más hosszra írj nekem, és megbeszéljük.` : "";
+  $("foglal-megj").hidden = ok;
+  const hol = !c.hely ? "Érdi műtermem" : tavol ? $("cim").value.trim() || "még nincs megadva" : hely().nev + (hely().studio ? ", " + hely().info : "");
+  const uj = ok ? { link: `${CAL}/${c.cal}`, notes: `Árkalkulátor:\n${szoveg}\nHelyszín: ${hol}`, ...(ora ? { duration: String(ora * 60) } : {}) } : null;
+  if (JSON.stringify(uj) !== JSON.stringify(foglalas)) { $("foglalas").hidden = true; $("naptar").textContent = ""; }
+  foglalas = uj;
+}
+function calBetolt() {   // a Cal.com hivatalos beágyazó kódja, csak a gomb megnyomásakor töltődik be
+  (function (C, A, L) { const p = (a, ar) => a.q.push(ar), d = C.document; C.Cal = C.Cal || function () { const cal = C.Cal, ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const ns = ar[1]; api.q = api.q || []; if (typeof ns === "string") { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ["initNamespace", ns]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+}
+function naptarNyit() {
+  if (!foglalas) return;
+  const { link, ...adat } = foglalas, ns = "foglalas" + ++naptarSzam, c = csomag();
+  const varas = fajta().jovahagyas && !c.azonnali;
+  $("fogl-szoveg").textContent = `${fajta().nev === c.nev ? c.nev : fajta().nev + ", " + c.nev}. A naptárban a csomag alapára látszik, a te összeállításod és végösszeged a megjegyzésbe került, így látom, mit szeretnél. `
+    + (varas ? "Ezt a foglalást először átnézem, és e-mailben visszaigazolom. " : "")
+    + (c.hely && hely().studio ? "A bérelt stúdió szabad időpontját még egyeztetem, és ha ott foglalt, közösen keresünk másikat. " : "")
+    + "Az időpont a foglaló beérkezésével lesz végleges.";
+  $("fogl-link").href = `https://cal.com/${link}?` + new URLSearchParams(adat);
+  $("naptar").innerHTML = `<div id="${ns}"></div>`;
+  $("foglalas").hidden = false;
+  calBetolt();
+  Cal("init", ns, { origin: "https://app.cal.com" });
+  Cal.ns[ns]("inline", { elementOrSelector: "#" + ns, calLink: link, config: { theme: "dark", layout: "month_view", ...adat } });
+  Cal.ns[ns]("ui", { theme: "dark", layout: "month_view" });
+  $("foglalas").scrollIntoView();
 }
 
 function ujra(id) { rajzol(); const e = $(id); if (e) (e.disabled ? e.parentElement.querySelector("button:not(:disabled)") : e).focus({ preventScroll: true }); }
@@ -387,6 +438,7 @@ $("extrak").addEventListener("click", e => {
   s.extra[k] = Math.min(x.max, Math.max(0, (s.extra[k] || 0) + Number(b.dataset.d)));
   ujra(b.id);
 });
+$("foglal").addEventListener("click", naptarNyit);
 $("also-gomb").addEventListener("click", e => { e.preventDefault(); $("osszesito").scrollIntoView(); });
 $("masol").addEventListener("click", async () => {
   let u = "Kimásoltam, már csak be kell illesztened.";
