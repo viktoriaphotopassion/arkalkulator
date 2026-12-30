@@ -90,6 +90,7 @@ aside li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;padding:
 .kod-resz{margin-top:2.25rem}
 #foglalas{padding-bottom:3rem;scroll-margin-top:1rem}
 #foglalas p{margin-top:.6rem;max-width:70ch}
+#ir-mod{margin-top:.75rem}
 #naptar{margin-top:1.25rem;min-height:420px}
 footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 @media(max-width:860px){
@@ -155,10 +156,15 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
     <p class="fogl" id="foglalo"></p>
     <button class="gomb" id="foglal" type="button">Időpontot foglalok</button>
     <p class="apro" id="foglal-megj"></p>
-    <a class="gomb masod" id="level" href="#">Érdekel, írok Vikinek</a>
+    <button class="gomb masod" id="ir" type="button" aria-expanded="false" aria-controls="ir-mod">Érdekel, írok Vikinek</button>
+    <div class="beszel" id="ir-mod" hidden>
+      <p><b>Honnan írnál?</b> Az összeállításod már benne lesz a levélben.</p>
+      <a class="gomb masod" id="gmail" href="#" target="_blank" rel="noopener">Gmail a böngészőben</a>
+      <a class="gomb masod" id="level" href="#">Más levelező</a>
+      <p>Máshonnan írnál? Másold ki az összeállítást, és küldd el ide: <a href="mailto:info@viktoriaphotopassion.com">info@viktoriaphotopassion.com</a></p>
+    </div>
     <button class="gomb masod" id="masol" type="button">Összeállítás másolása</button>
     <p class="apro" id="masol-uzenet" role="status" hidden></p>
-    <p class="apro">Az „írok Vikinek” gomb a leveleződet nyitja meg, benne az összeállítással. Ha nem nyílik meg, másold ki, és küldd el ide: <a href="mailto:info@viktoriaphotopassion.com">info@viktoriaphotopassion.com</a></p>
     <div class="beszel">
       <h3>Még hezitálsz?</h3>
       <p>Beszéljük át! 30 perc online videóhívás, ingyenes, és nem kötelez semmire.</p>
@@ -323,7 +329,9 @@ function szamol() {
   szoveg = t.map(([n, a]) => `- ${n}: ${ar(a)}`).join("\n") + `\n${cimke}: ${ft(ossz)}` + (hianyzik ? "" : `\n${f}`);
   szoveg = szoveg.replace(/\u00a0/g, " ");
   const level = `Szia Viki!\n\nEzt raktam össze a kalkulátorban:\n\n${szoveg}\n\nIdőpont, amire gondoltam: \nHelyszín: ${tavol ? $("cim").value.trim() : c.hely ? hely().nev : "Érdi műtermem"}\nA nevem: \nTelefonszámom: \n`;
-  $("level").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Érdeklődés: " + t[0][0])}&body=${encodeURIComponent(level.replace(/\n/g, "\r\n"))}`;
+  const targy = encodeURIComponent("Érdeklődés: " + t[0][0]), torzs = encodeURIComponent(level.replace(/\n/g, "\r\n"));
+  $("level").href = `mailto:${EMAIL}?subject=${targy}&body=${torzs}`;
+  $("gmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${targy}&body=${torzs}`;
   $("masol-uzenet").hidden = true;
   foglalhato(tavol);
 }
@@ -334,7 +342,7 @@ function foglalhato(tavol) {
   const c = csomag(), ora = c.hosszak && 2 + (s.extra[s.fajta + "-tovabbi"] || 0);
   const ok = c.cal && (!ora || c.hosszak.includes(ora));
   $("foglal").hidden = !ok;
-  $("level").classList.toggle("masod", !!ok);
+  $("ir").classList.toggle("masod", !!ok);
   $("foglal-megj").textContent = !c.cal ? "A Minire csak a meghirdetett mini napokon lehet időpontot foglalni. Ha érdekel, írj nekem."
     : !ok ? `Online ${c.hosszak.join(", ").replace(/, (\d+)$/, " vagy $1")} órára tudsz időpontot foglalni. Más hosszra írj nekem, és megbeszéljük.` : "";
   $("foglal-megj").hidden = ok;
@@ -480,6 +488,7 @@ $("extrak").addEventListener("click", e => {
   ujra(b.id);
 });
 $("foglal").addEventListener("click", naptarNyit);
+$("ir").addEventListener("click", () => { const nyitva = $("ir-mod").hidden; $("ir-mod").hidden = !nyitva; $("ir").setAttribute("aria-expanded", nyitva); });
 $("beszel").addEventListener("click", () => beszelgetesNyit(true));
 $("beszel-fent").addEventListener("click", e => { e.preventDefault(); beszelgetesNyit(false); });
 $("also-gomb").addEventListener("click", e => { e.preventDefault(); $("osszesito").scrollIntoView(); });
