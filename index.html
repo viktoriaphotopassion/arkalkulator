@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fotózás árkalkulátor</title>
-<meta name="claude:search" content="Árkalkulátor fotózáshoz: portré, esküvő, körmös versenymunka és rendezvény. A látogató kiválasztja a csomagot, az extrákat és a helyszínt, és azonnal látja a végösszeget és a foglalót. Mélylila oldal, arany kiemeléssel.">
+<title>Árkalkulátor | Viktoria Photo Passion</title>
+<meta name="claude:search" content="A Viktoria Photo Passion árkalkulátora fotózáshoz: portré, esküvő, körmös versenymunka és rendezvény. A látogató kiválasztja a csomagot, az extrákat és a helyszínt, és azonnal látja a végösszeget és a foglalót. Mélylila oldal, arany kiemeléssel.">
 <meta name="description" content="Kattintsd össze a fotózásod, és rögtön látod a végösszeget. Portré, esküvő, körmös versenymunka és rendezvény.">
 <meta property="og:title" content="Mennyibe kerül a fotózásod?">
 <meta property="og:description" content="Kattintsd össze, és rögtön látod a végösszeget. Viktoria Photo Passion.">
@@ -26,6 +26,9 @@ p{margin:0}
 .keret{width:min(1120px,100% - 2rem);margin-inline:auto}
 header{padding:clamp(2rem,5vw,3.5rem) 0 1.5rem}
 header p{margin-top:.75rem;max-width:56ch}
+header .marka{margin:0 0 .6rem;font:600 1.5rem/1.2 var(--cim)}
+.marka a{color:var(--arany);text-decoration:none}
+.marka a:hover{text-decoration:underline}
 .racs{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(1.5rem,4vw,3.5rem);align-items:start;padding-bottom:3rem}
 fieldset{border:0;margin:0 0 2.25rem;padding:0}
 legend{padding:0;margin-bottom:.9rem;font:600 1.7rem/1.1 var(--cim);color:var(--vilagos)}
@@ -52,7 +55,9 @@ input:checked+.doboz .jel{border-color:var(--arany);background:var(--arany);box-
 .lepteto button:disabled{opacity:.35;cursor:default}
 .lepteto output{min-width:2.4rem;text-align:center;font-weight:600;color:var(--vilagos)}
 .km{margin-top:.6rem}
-.km input{width:7rem;font:500 1rem var(--alap);color:var(--vilagos);background:var(--sotet);border:1px solid var(--lila);border-radius:10px;padding:.65rem .8rem}
+.km input,#kod{width:7rem;font:500 1rem var(--alap);color:var(--vilagos);background:var(--sotet);border:1px solid var(--lila);border-radius:10px;padding:.65rem .8rem}
+#kod{width:10rem;text-transform:uppercase}
+#kod::placeholder{text-transform:none}
 .megj{font-size:.9rem;margin-top:.75rem}
 aside{position:sticky;top:1.25rem;background:var(--sotet);border-radius:18px;padding:1.5rem}
 aside ul{list-style:none;margin:1rem 0;padding:0}
@@ -66,6 +71,7 @@ aside li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;padding:
 .gomb.masod:hover{border-color:var(--arany)}
 .apro{font-size:.85rem;margin-top:1rem}
 .also{display:none}
+.kod-resz{margin-top:2.25rem}
 footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 @media(max-width:860px){
  .racs{grid-template-columns:minmax(0,1fr)}
@@ -81,7 +87,9 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 </head>
 <body>
 <header class="keret">
+  <p class="marka"><a href="https://www.viktoriaphotopassion.com/">Viktoria Photo Passion</a></p>
   <h1>Mennyibe kerül a fotózásod?</h1>
+  <p>Ambrus Viktória Kamilla fotográfus vagyok, a Viktoria Photo Passion fotósa. Ez az én árkalkulátorom, a <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a> weboldalhoz tartozik.</p>
   <p>Kattintsd össze, mire van szükséged, és rögtön látod a végösszeget. Ha tetszik, egy gombnyomással el is küldheted nekem.</p>
 </header>
 
@@ -99,6 +107,13 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
       <p class="megj" id="km-hiba" role="status"></p>
     </fieldset>
     <p class="megj" id="muterem">Ez a fotózás az érdi műteremben van, kiszállási díj nincs.</p>
+    <fieldset id="kod-resz" class="kod-resz"><legend>Van kedvezménykódod?</legend>
+      <div class="sor">
+        <label for="kod"><b>Kedvezménykód</b><small>Korábbi vendégeimnek, a csomag alapárából.</small></label>
+        <input id="kod" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="kod-uzenet">
+      </div>
+      <p class="megj" id="kod-uzenet" role="status" hidden></p>
+    </fieldset>
   </form>
 
   <aside id="osszesito" aria-labelledby="ossz-cim">
@@ -122,7 +137,10 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 {
 /* ===== ÁRAK: ha változik valami, csak ezt a részt kell átírni ===== */
 const EMAIL = "info@viktoriaphotopassion.com";
-const FOGLALO = { szazalek: 20, minimum: 10000 };
+const FOGLALO = { szazalek: 20, minimum: 10000 };   // az esküvői csomagoknál külön "foglalo: 30" áll
+// Kedvezmény a portré és az esküvő csomagok alapárából (extrákra és kiszállásra nem).
+// A kód csak lenyomatként (SHA-256, nagybetűvel) szerepel, mert ez a fájl nyilvános.
+const KEDVEZMENY = { szazalek: 20, fajtak: ["portre", "eskuvo"], lenyomat: "98837c5951a776bbcfe5a0d47b1eb8e15157ffd2677b7e1bc3a03906e151018b" };
 const KM_DIJ = 200;        // Ft/km, oda-vissza számolva
 const KM_HATAR = 50;       // eddig fix a kiszállás
 const HELYEK = [
@@ -143,9 +161,9 @@ const FAJTAK = [
     { id: "plusz", nev: "Plusz", info: "120 perc, 15 retusált kép, több szett. Cosplay és jelmez is belefér.", ar: 100000, extrak: [KEP(4000), CIMLAP], hely: true }
   ]},
   { id: "eskuvo", nev: "Esküvő", csomagok: [
-    { id: "kis", nev: "Kis esküvő", info: "3 óra, kb. 120 kép. Szertartás, gratuláció, csoportképek és 30 perc páros fotózás.", ar: 110000, extrak: [ORA, PAROS], hely: true, alap: true },
-    { id: "fel", nev: "Fél nap", info: "6 óra, kb. 250 kép. A készülődés végétől a vacsoráig.", ar: 230000, extrak: [ORA, PAROS], hely: true },
-    { id: "egesz", nev: "Egész nap", info: "8 óra, kb. 350 kép. Egy vagy két szertartás, vacsora, tánc, tortavágás.", ar: 300000, extrak: [ORA, PAROS], hely: true },
+    { id: "kis", nev: "Kis esküvő", info: "3 óra, kb. 120 kép. Szertartás, gratuláció, csoportképek és 30 perc páros fotózás.", ar: 110000, foglalo: 30, extrak: [ORA, PAROS], hely: true, alap: true },
+    { id: "fel", nev: "Fél nap", info: "6 óra, kb. 250 kép. A készülődés végétől a vacsoráig.", ar: 230000, foglalo: 30, extrak: [ORA, PAROS], hely: true },
+    { id: "egesz", nev: "Egész nap", info: "8 óra, kb. 350 kép. Egy vagy két szertartás, vacsora, tánc, tortavágás.", ar: 300000, foglalo: 30, extrak: [ORA, PAROS], hely: true },
     { id: "csakparos", nev: "Csak páros kreatív", info: "90 perc külön napon, 20 retusált kép. Jegyesfotónak is jó. Ha az esküvőt is én fotózom, válassz fent esküvőt, és ott add hozzá.", ar: 110000, extrak: [], hely: true }
   ]},
   { id: "kormos", nev: "Körmös versenymunka", csomagok: [
@@ -162,7 +180,7 @@ const FAJTAK = [
 
 const $ = id => document.getElementById(id);
 const ft = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0Ft";
-const s = { fajta: "portre", csomag: {}, extra: {}, hely: "" };
+const s = { fajta: "portre", csomag: {}, extra: {}, hely: "", kod: "" };
 FAJTAK.forEach(f => s.csomag[f.id] = f.csomagok.find(c => c.alap).id);
 
 const fajta = () => FAJTAK.find(f => f.id === s.fajta);
@@ -193,6 +211,9 @@ function rajzol() {
 let szoveg = "";
 function szamol() {
   const c = csomag(), t = [[fajta().nev === c.nev ? c.nev : `${fajta().nev}, ${c.nev}`, c.ar]];
+  const kodos = KEDVEZMENY.fajtak.includes(s.fajta);
+  $("kod-resz").hidden = !kodos;
+  if (kodos && s.kod) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
   for (const e of c.extrak) {
     const v = Number(s.extra[kulcs(e)] || 0);
     if (v) t.push([e.tipus === "db" ? `${e.nev}, ${v}\u00a0${/óra/.test(e.nev) ? "óra" : "db"}` : e.nev, v * e.ar]);
@@ -214,8 +235,9 @@ function szamol() {
   $("km-hiba").hidden = !hiba;
 
   const ossz = t.reduce((a, x) => a + (x[1] || 0), 0);
-  const fogl = Math.max(FOGLALO.minimum, Math.round(ossz * FOGLALO.szazalek / 100));
-  const ar = x => x === null ? "még hiányzik" : x ? ft(x) : "benne van";
+  const szazalek = c.foglalo || FOGLALO.szazalek;
+  const fogl = Math.max(FOGLALO.minimum, Math.round(ossz * szazalek / 100));
+  const ar = x => x === null ? "még hiányzik" : x < 0 ? "−" + ft(-x) : x ? ft(x) : "benne van";
   const cimke = hianyzik ? "Kiszállás nélkül" : "Végösszeg";
   $("tetelek").innerHTML = t.map(([n, a]) => `<li><span>${n}</span><span class="ar">${ar(a)}</span></li>`).join("");
   $("vegso-cimke").textContent = $("also-cimke").textContent = cimke;
@@ -242,6 +264,19 @@ $("urlap").addEventListener("change", e => {
   ujra(i.id);
 });
 $("km").addEventListener("input", szamol);
+async function kodEllenoriz(vege) {
+  const k = $("kod").value.trim().toUpperCase();
+  const h = k ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)))].map(b => b.toString(16).padStart(2, "0")).join("") : "";
+  if (k !== $("kod").value.trim().toUpperCase()) return;
+  const jo = h === KEDVEZMENY.lenyomat, u = $("kod-uzenet");
+  s.kod = jo ? k : "";
+  u.textContent = jo ? `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.` : k && vege ? "Ezt a kódot nem ismerem. Nézd meg, nincs-e benne elírás." : "";
+  u.hidden = !u.textContent;
+  szamol();
+}
+$("kod").addEventListener("input", () => kodEllenoriz(false));
+$("kod").addEventListener("change", () => kodEllenoriz(true));
+$("kod").addEventListener("keydown", e => { if (e.key === "Enter") kodEllenoriz(true); });
 $("extrak").addEventListener("click", e => {
   const b = e.target.closest("button[data-e]");
   if (!b) return;
