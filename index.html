@@ -84,6 +84,9 @@ aside li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;padding:
 .gomb.masod:hover{border-color:var(--arany)}
 .apro{font-size:.85rem;margin-top:1rem}
 .also{display:none}
+.beszel{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--vonal)}
+.beszel h3{margin:0;font:600 1.5rem/1.2 var(--cim);color:var(--vilagos)}
+.beszel p{margin-top:.35rem;font-size:.95rem}
 .kod-resz{margin-top:2.25rem}
 #foglalas{padding-bottom:3rem;scroll-margin-top:1rem}
 #foglalas p{margin-top:.6rem;max-width:70ch}
@@ -108,6 +111,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
   <h1>Mennyibe kerül a fotózásod?</h1>
   <p>Ambrus Viktória Kamilla fotográfus vagyok, a Viktoria Photo Passion fotósa. Ez az én árkalkulátorom, amelyhez a <a href="https://www.viktoriaphotopassion.com/">viktoriaphotopassion.com</a> weboldalról jutottál el.</p>
   <p>Kattints rá, mire van szükséged, és rögtön látod a végösszeget. Ha kész vagy, akkor egy gombnyomással küldd is el nekem.</p>
+  <p>Inkább előbb átbeszélnéd? <a href="#foglalas" id="beszel-fent">Foglalj egy ingyenes, 30 perces online beszélgetést</a>.</p>
 </header>
 
 <main class="keret racs">
@@ -155,6 +159,11 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
     <button class="gomb masod" id="masol" type="button">Összeállítás másolása</button>
     <p class="apro" id="masol-uzenet" role="status" hidden></p>
     <p class="apro">Az „írok Vikinek” gomb a leveleződet nyitja meg, benne az összeállítással. Ha nem nyílik meg, másold ki, és küldd el ide: <a href="mailto:info@viktoriaphotopassion.com">info@viktoriaphotopassion.com</a></p>
+    <div class="beszel">
+      <h3>Még hezitálsz?</h3>
+      <p>Beszéljük át! 30 perc online videóhívás, ingyenes, és nem kötelez semmire.</p>
+      <button class="gomb masod" id="beszel" type="button">Beszélgetést foglalok</button>
+    </div>
     <p class="apro">Alanyi adómentes vállalkozó vagyok, az árakra nem jön ÁFA. A kalkulátor tájékoztató jellegű, a pontos részleteket mindig együtt beszéljük meg.</p>
   </aside>
 </main>
@@ -176,6 +185,7 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
 const EMAIL = "info@viktoriaphotopassion.com";
 // Időpontfoglalás: a csomagoknál a "cal" a Cal.com foglalási típus linkje, a "hosszak" a választható órák.
 const CAL = "viktoriaphotopassion";
+const BESZELGETES = "ismerkedos-beszelgetes";   // ingyenes, 30 perces online beszélgetés
 const FOGLALO = { szazalek: 20, minimum: 10000 };   // az esküvői csomagoknál külön "foglalo: 30" áll
 // Kedvezmény a portré és az esküvő csomagok alapárából (extrákra, kiszállásra és a "nincsKedvezmeny" jelű csomagra nem).
 // A kód csak lenyomatként (SHA-256, nagybetűvel) szerepel, mert ez a fájl nyilvános.
@@ -338,12 +348,22 @@ function calBetolt() {   // a Cal.com hivatalos beágyazó kódja, csak a gomb m
 }
 function naptarNyit() {
   if (!foglalas) return;
-  const { link, ...adat } = foglalas, ns = "foglalas" + ++naptarSzam, c = csomag();
+  const c = csomag();
   const varas = fajta().jovahagyas && !c.azonnali;
-  $("fogl-szoveg").textContent = `${fajta().nev === c.nev ? c.nev : fajta().nev + ", " + c.nev}. A naptárban a csomag alapára látszik, a te összeállításod és végösszeged a megjegyzésbe került, így látom, mit szeretnél. `
+  naptarMutat(foglalas, "Válassz időpontot", `${fajta().nev === c.nev ? c.nev : fajta().nev + ", " + c.nev}. A naptárban a csomag alapára látszik, a te összeállításod és végösszeged a megjegyzésbe került, így látom, mit szeretnél. `
     + (varas ? "Ezt a foglalást először átnézem, és e-mailben visszaigazolom. " : "")
     + (c.hely && hely().studio ? "A bérelt stúdió szabad időpontját még egyeztetem, és ha ott foglalt, közösen keresünk másikat. " : "")
-    + "Az időpont a foglaló beérkezésével lesz végleges.";
+    + "Az időpont a foglaló beérkezésével lesz végleges.");
+}
+// "vele": az összesítőből nyitva az összeállítás is bekerül a megjegyzésbe, a fejlécből nem, mert ott még nem választott.
+function beszelgetesNyit(vele) {
+  naptarMutat({ link: `${CAL}/${BESZELGETES}`, ...(vele ? { notes: `Árkalkulátor, még hezitálok:\n${szoveg}` } : {}) }, "Beszéljük át!",
+    "30 perces, ingyenes online beszélgetés, nem kötelez semmire. " + (vele ? "Az összeállításod a megjegyzésbe került, így tudom, miről beszélünk." : "A megjegyzésbe írd be nyugodtan, milyen fotózáson gondolkozol."));
+}
+function naptarMutat(cel, cim, leiras) {
+  const { link, ...adat } = cel, ns = "foglalas" + ++naptarSzam;
+  $("fogl-cim").textContent = cim;
+  $("fogl-szoveg").textContent = leiras;
   $("fogl-link").href = `https://cal.com/${link}?` + new URLSearchParams(adat);
   $("naptar").innerHTML = `<div id="${ns}"></div>`;
   $("foglalas").hidden = false;
@@ -460,6 +480,8 @@ $("extrak").addEventListener("click", e => {
   ujra(b.id);
 });
 $("foglal").addEventListener("click", naptarNyit);
+$("beszel").addEventListener("click", () => beszelgetesNyit(true));
+$("beszel-fent").addEventListener("click", e => { e.preventDefault(); beszelgetesNyit(false); });
 $("also-gomb").addEventListener("click", e => { e.preventDefault(); $("osszesito").scrollIntoView(); });
 $("masol").addEventListener("click", async () => {
   let u = "Kimásoltam, már csak be kell illesztened.";
