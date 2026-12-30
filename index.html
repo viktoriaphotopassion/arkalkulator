@@ -233,10 +233,10 @@ function rajzol() {
 let szoveg = "";
 function szamol() {
   const c = csomag(), t = [[fajta().nev === c.nev ? c.nev : `${fajta().nev}, ${c.nev}`, c.ar]];
-  const kodos = KEDVEZMENY.fajtak.includes(s.fajta);
+  const kodos = KEDVEZMENY.fajtak.includes(s.fajta) && !c.nincsKedvezmeny;
   $("kod-resz").hidden = !kodos;
-  if (s.kod) $("kod-uzenet").textContent = c.nincsKedvezmeny ? "A kód a Mini portréra nem vonatkozik." : `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.`;
-  if (kodos && s.kod && !c.nincsKedvezmeny) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
+  if (s.kod) $("kod-uzenet").textContent = `Örülök, hogy újra itt vagy! Levontam ${KEDVEZMENY.szazalek}%-ot a csomag alapárából.`;
+  if (kodos && s.kod) t.push([`Kedvezmény, ${KEDVEZMENY.szazalek}% (${s.kod})`, -Math.round(c.ar * KEDVEZMENY.szazalek / 100)]);
   for (const e of c.extrak) {
     const v = Number(s.extra[kulcs(e)] || 0);
     if (v) t.push([e.tipus === "db" ? `${e.nev}, ${v}\u00a0${/óra/.test(e.nev) ? "óra" : "db"}` : e.nev, v * e.ar]);
