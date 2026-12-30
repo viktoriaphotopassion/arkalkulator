@@ -118,8 +118,9 @@ footer{border-top:1px solid var(--vonal);padding:1.5rem 0 2rem;font-size:.9rem}
     <fieldset id="hely-resz"><legend>Hol fotózzunk?</legend>
       <div class="lista" id="helyek"></div>
       <div class="cimsor" id="cim-sor">
-        <label for="cim"><b>Mi a fotózás címe?</b></label>
-        <div><input id="cim" type="text" maxlength="150" autocomplete="off" enterkeyhint="go" placeholder="pl. 8200 Veszprém, Óváros tér 9." aria-describedby="cim-uzenet"><button class="gomb" id="cim-gomb" type="button">Kiszámolom</button></div>
+        <label for="cim"><b>Hol lesz a fotózás?</b></label>
+        <p class="megj" id="cim-sugo" style="margin:0 0 .5rem">Beírhatsz pontos címet vagy az épület nevét is, pl. Újpesti Ifjúsági Ház.</p>
+        <div><input id="cim" type="text" maxlength="150" autocomplete="off" enterkeyhint="go" placeholder="pl. 8200 Veszprém, Óváros tér 9." aria-describedby="cim-sugo cim-uzenet"><button class="gomb" id="cim-gomb" type="button">Kiszámolom</button></div>
         <p class="megj" id="cim-uzenet" role="status"></p>
         <p class="apro">Kiszállás: Érdtől kb. 15 km-ig benne van az árban, Budapesten és 50 km-ig 10 000 Ft, messzebb 200 Ft/km oda-vissza. A címet és az útvonalat az OpenStreetMap szolgáltatásai keresik meg. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap közreműködők</a>, <a href="https://www.openstreetmap.org/fixthemap">térképhiba jelentése</a></p>
       </div>
@@ -184,7 +185,7 @@ const KISZALLAS = { ingyenKm: 15, fixKm: 50, fixDij: 10000, kmDij: 200 };   // k
 const INDULAS = { lat: 47.40, lon: 18.90 };   // Érd, szándékosan kerekített pont, mert ez a fájl nyilvános
 const HELYEK = [
   { id: "muterem", nev: "Érdi műtermem", ar: 0, csakPortre: true },
-  { id: "cim", nev: "Az általad választott helyszínen", info: "Írd be a címet, és kiszámolom a kiszállást", ar: null },
+  { id: "cim", nev: "Az általad választott helyszínen", info: "Írd be a címet vagy az épület nevét, és kiszámolom a kiszállást", ar: null },
   // Bérelt stúdiók: "studio" az óradíj [hétköznap, hétvége], "ar" a kiszállás, "egyorasFelar" a stúdió felára (%) 1 órás bérlésnél. Árak: a stúdiók weboldala, 2026. december 30.
   { id: "kekmadar", nev: "Kékmadár Fotóstúdió", info: "Törökbálint, Géza fejedelem útja 12.", ar: 0, studio: [14000, 14000], csakPortre: true },
   { id: "feszek", nev: "Fészek VIP Stúdió", info: "Budapest XIV., Thököly út 68.", ar: 10000, studio: [8000, 8500], egyorasFelar: 30, csakPortre: true },
@@ -415,10 +416,10 @@ async function cimSzamol() {
   if (q !== keresett) return;
   $("cim-gomb").disabled = false;
   s.cim = e;
-  if (e) u.textContent = `${e.pontos ? "Ezt a címet találtam" : "Az utcát nem találtam, a településsel számoltam"}: ${e.hol}. Érdtől kb. ${e.km} km, a kiszállás ${e.dij ? ft(e.dij) : "benne van az árban"}.${e.becsult ? " Ez most becsült távolság, a pontosat megírom." : ""}`;
+  if (e) u.textContent = `${e.pontos ? "Ezt a helyet találtam" : "Az utcát nem találtam, a településsel számoltam"}: ${e.hol}. Érdtől kb. ${e.km} km, a kiszállás ${e.dij ? ft(e.dij) : "benne van az árban"}.${e.becsult ? " Ez most becsült távolság, a pontosat megírom." : ""}`;
   else {
     keresett = "";
-    u.textContent = hiba ? "Most nem sikerült kiszámolni a kiszállást. Próbáld újra kicsit később, vagy küldd el így, és megírom a pontos díjat." : "Ezt a címet nem találom. Írd be így: irányítószám, település, utca, házszám.";
+    u.textContent = hiba ? "Most nem sikerült kiszámolni a kiszállást. Próbáld újra kicsit később, vagy küldd el így, és megírom a pontos díjat." : "Ezt a helyet nem találom. Írd be így: irányítószám, település, utca, házszám.";
   }
   rajzol();
 }
